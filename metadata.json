@@ -1,0 +1,6 @@
+{
+  "name": "No Choice Food Hub Management System",
+  "description": "Integrated food business management system with Role-Based Access Control (NCFH-MS) for No Choice Food Hub in Calbayog City, Philippines.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

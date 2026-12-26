@@ -1,0 +1,59 @@
+{
+  "name": "no-choice-food-hub-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Windows desktop launcher for No Choice Food Hub POS Management System",
+  "author": "No Choice Food Hub",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis portable --x64",
+    "build:installer": "electron-builder --win nsis --x64",
+    "build:portable": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.2.1",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.nochoicefoodhub.pos",
+    "productName": "No Choice Food Hub POS",
+    "copyright": "Copyright © 2026 No Choice Food Hub",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "fallback.html",
+      "config.json",
+      "build/icon.png"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "NoChoiceFoodHub-${version}-${arch}-${target}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "No Choice Food Hub POS"
+    },
+    "portable": {
+      "artifactName": "NoChoiceFoodHub-Portable.exe"
+    }
+  }
+}

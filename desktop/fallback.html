@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>No Choice Food Hub POS</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8fafc;
+        color: #0f172a;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        padding: 24px;
+      }
+      .card {
+        width: 100%;
+        max-width: 460px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 28px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .badge {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background: #ea580c;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0;
+        color: #0f172a;
+      }
+      .subtitle {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 2px;
+      }
+      .status {
+        font-size: 13px;
+        color: #334155;
+        line-height: 1.5;
+        margin-bottom: 16px;
+      }
+      .error {
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        color: #9a3412;
+        font-size: 12px;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 16px;
+        display: none;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+      }
+      input[type="url"] {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        color: #0f172a;
+        outline: none;
+        margin-bottom: 14px;
+      }
+      input[type="url"]:focus {
+        border-color: #ea580c;
+        box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+      }
+      button {
+        flex: 1;
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #0f172a;
+      }
+      button:hover {
+        background: #f1f5f9;
+      }
+      button.primary {
+        background: #ea580c;
+        border-color: #ea580c;
+        color: #ffffff;
+      }
+      button.primary:hover {
+        background: #c2410c;
+      }
+      .note {
+        font-size: 11px;
+        color: #64748b;
+        margin-top: 14px;
+        line-height: 1.45;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="brand">
+        <div class="badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8" />
+            <path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7" />
+            <path d="m2.1 21.8 6.4-6.3" />
+            <path d="m19 5-7 7" />
+          </svg>
+        </div>
+        <div>
+          <h1>No Choice Food Hub POS</h1>
+          <div class="subtitle">Windows Desktop Connection Settings</div>
+        </div>
+      </div>
+
+      <p class="status">
+        Connect to your hosted No Choice Food Hub server. Check your internet connection or update the server URL below.
+      </p>
+
+      <div id="errorBox" class="error"></div>
+
+      <form id="urlForm">
+        <label for="serverUrl">Server URL</label>
+        <input id="serverUrl" type="url" placeholder="https://your-pos-server.example.com" required />
+        <div class="actions">
+          <button type="button" id="retryBtn">Retry</button>
+          <button type="submit" class="primary">Save &amp; Connect</button>
+        </div>
+      </form>
+
+      <div class="note">
+        You can reopen this screen anytime from <strong>File → Open Server Settings</strong> in the top menu bar.
+      </div>
+    </div>
+
+    <script>
+      const errorBox = document.getElementById('errorBox');
+      const input = document.getElementById('serverUrl');
+      const form = document.getElementById('urlForm');
+      const retryBtn = document.getElementById('retryBtn');
+
+      function showError(msg) {
+        if (!msg) {
+          errorBox.style.display = 'none';
+          errorBox.textContent = '';
+          return;
+        }
+        errorBox.textContent = msg;
+        errorBox.style.display = 'block';
+      }
+
+      if (window.ncfhDesktop) {
+        window.ncfhDesktop.getState().then((state) => {
+          input.value = state.appUrl || state.defaultUrl || '';
+          if (state.lastError) showError(state.lastError);
+        });
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          showError('');
+          const result = await window.ncfhDesktop.saveUrl(input.value);
+          if (!result.ok) showError(result.error || 'Invalid URL.');
+        });
+
+        retryBtn.addEventListener('click', () => {
+          showError('');
+          window.ncfhDesktop.retry();
+        });
+      }
+    </script>
+  </body>
+</html>
